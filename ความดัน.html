@@ -1,0 +1,884 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>BP Care - บันทึกความดันโลหิต</title>
+  <style>
+    *, *::before, *::after {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    body {
+      margin: 0;
+      background: #f0fdfa;
+      color: #0f172a;
+      padding: 16px 14px 56px;
+      -webkit-font-smoothing: antialiased;
+    }
+    .wrap {
+      max-width: 520px;
+      margin: 0 auto;
+    }
+    .top {
+      background: linear-gradient(135deg, #0f766e, #14b8a6);
+      color: #fff;
+      padding: 20px;
+      border-radius: 18px;
+      margin-bottom: 12px;
+      box-shadow: 0 6px 18px rgba(15, 118, 110, 0.18);
+    }
+    .top h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      letter-spacing: -0.01em;
+    }
+    .top p {
+      margin: 4px 0 0;
+      font-size: 0.9rem;
+      opacity: 0.94;
+    }
+
+    .box {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+    .stat {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 10px 4px;
+    }
+    .stat b {
+      display: block;
+      font-size: 1.15rem;
+      color: #0f766e;
+      line-height: 1.3;
+    }
+    .stat span {
+      font-size: 0.72rem;
+      color: #64748b;
+    }
+
+    .grid2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .field-full {
+      margin-bottom: 10px;
+    }
+    label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 4px;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #94a3b8;
+      border-radius: 10px;
+      font-size: 16px;
+      background: #fff;
+      color: #0f172a;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+    input:focus, select:focus {
+      outline: none;
+      border-color: #0f766e;
+      box-shadow: 0 0 0 3px rgba(20, 184, 166, 0.22);
+    }
+
+    button, a.btn-link {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      text-decoration: none;
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.98rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.08s ease;
+    }
+    button:active, a.btn-link:active {
+      transform: scale(0.99);
+    }
+    .btn-save {
+      background: #0f766e;
+      color: #fff;
+      margin-top: 12px;
+    }
+    .btn-save:hover {
+      background: #115e59;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 8px;
+      margin-top: 8px;
+    }
+    .btn-copy {
+      background: #e2e8f0;
+      color: #0f172a;
+      font-size: 0.88rem;
+      padding: 10px 12px;
+    }
+    .btn-copy:hover {
+      background: #cbd5e1;
+    }
+    .btn-clear {
+      width: auto;
+      background: #fff1f2;
+      color: #be123c;
+      border: 1px solid #fecdd3;
+      font-size: 0.85rem;
+      padding: 10px 14px;
+    }
+    .btn-clear:hover {
+      background: #ffe4e6;
+    }
+
+    /* กล่องยืนยันการล้างข้อมูลแบบ inline */
+    .confirm-bar {
+      display: none;
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: #fff1f2;
+      border: 1px solid #fecdd3;
+      font-size: 0.86rem;
+      color: #9f1239;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .confirm-bar.show {
+      display: flex;
+    }
+    .confirm-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .btn-confirm-yes {
+      width: auto;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      background: #be123c;
+      color: #fff;
+      border-radius: 8px;
+    }
+    .btn-confirm-no {
+      width: auto;
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      background: #fff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+    }
+
+    .msg {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      background: #f1f5f9;
+      color: #334155;
+      line-height: 1.45;
+    }
+    .msg.ok   { background: #dcfce7; color: #166534; }
+    .msg.warn { background: #fef3c7; color: #92400e; }
+    .msg.high { background: #ffedd5; color: #9a3412; }
+    .msg.crit { background: #fee2e2; color: #991b1b; }
+
+    .list-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .filter-sel {
+      width: auto;
+      padding: 6px 10px;
+      font-size: 0.84rem;
+      border-radius: 8px;
+    }
+
+    .row-item {
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px;
+      margin-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 10px;
+      background: #fff;
+    }
+    .row-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .bp-val {
+      font-size: 1.05rem;
+      color: #0f172a;
+    }
+    .meta {
+      font-size: 0.78rem;
+      color: #64748b;
+      margin-top: 2px;
+    }
+    .note-text {
+      font-size: 0.82rem;
+      color: #475569;
+      margin-top: 4px;
+      word-break: break-word;
+    }
+    .pill {
+      padding: 4px 10px;
+      border-radius: 99px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .pill-ok   { background: #dcfce7; color: #166534; }
+    .pill-warn { background: #fef3c7; color: #92400e; }
+    .pill-high { background: #ffedd5; color: #9a3412; }
+    .pill-crit { background: #fee2e2; color: #991b1b; }
+
+    .row-call-1669 {
+      width: auto;
+      padding: 5px 10px;
+      font-size: 0.74rem;
+      border-radius: 99px;
+      background: #dc2626;
+      color: #fff;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .row-call-1669:hover {
+      background: #b91c1c;
+    }
+
+    .del {
+      width: auto;
+      padding: 4px 12px;
+      font-size: 0.76rem;
+      background: #f1f5f9;
+      color: #475569;
+      margin-top: 8px;
+      border-radius: 8px;
+    }
+    .del:hover {
+      background: #e2e8f0;
+      color: #0f172a;
+    }
+    .empty {
+      color: #64748b;
+      font-size: 0.86rem;
+      margin: 12px 0 4px;
+      text-align: center;
+    }
+
+    .copy-fallback {
+      display: none;
+      margin-top: 8px;
+    }
+    .copy-fallback.show {
+      display: block;
+    }
+    .copy-fallback textarea {
+      width: 100%;
+      min-height: 92px;
+      padding: 8px 10px;
+      border: 1px solid #94a3b8;
+      border-radius: 10px;
+      font-size: 0.82rem;
+      color: #0f172a;
+      background: #f8fafc;
+      resize: vertical;
+    }
+
+    /* กล่องอ้างอิงเกณฑ์แบบพับเก็บได้ */
+    .ref-details summary {
+      cursor: pointer;
+      font-weight: 700;
+      font-size: 0.92rem;
+      color: #0f766e;
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .ref-details summary::-webkit-details-marker {
+      display: none;
+    }
+    .ref-details summary::after {
+      content: "▼";
+      font-size: 0.72rem;
+      transition: transform 0.15s ease;
+    }
+    .ref-details[open] summary::after {
+      transform: rotate(180deg);
+    }
+    .ref-body {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 0.8rem;
+      color: #334155;
+      line-height: 1.55;
+    }
+    .ref-body h4 {
+      margin: 8px 0 4px;
+      font-size: 0.82rem;
+      color: #0f172a;
+    }
+    .ref-body ul {
+      margin: 0;
+      padding-left: 18px;
+    }
+    .ref-body li {
+      margin-bottom: 2px;
+    }
+
+    /* ป๊อปอัพ 2 ขั้นตอน (ซ่อนไว้ตั้งแต่ตอนเปิดหน้า) */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: rgba(15, 23, 42, 0.65);
+      padding: 16px;
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-backdrop.open {
+      display: flex;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 460px;
+      max-height: 90vh;
+      overflow-y: auto;
+      background: #fff;
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(15, 23, 42, 0.3);
+      border: 2px solid #fca5a5;
+    }
+    .modal-card.guide-card {
+      border-color: #5eead4;
+    }
+    .modal-title {
+      margin: 0 0 8px;
+      font-size: 1.28rem;
+      font-weight: 800;
+      color: #b91c1c;
+      line-height: 1.3;
+    }
+    .guide-card .modal-title {
+      color: #0f766e;
+    }
+    .modal-subtitle {
+      margin: 0 0 12px;
+      font-size: 0.95rem;
+      color: #334155;
+      line-height: 1.45;
+      font-weight: 600;
+    }
+    .symptom-list {
+      display: grid;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .symptom-item {
+      background: #fef2f2;
+      border: 1.5px solid #fecaca;
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 1.08rem;
+      font-weight: 800;
+      color: #991b1b;
+      line-height: 1.35;
+    }
+    .guide-text {
+      background: #f0fdfa;
+      border: 1.5px solid #99f6e4;
+      border-radius: 14px;
+      padding: 14px;
+      font-size: 0.96rem;
+      color: #134e4a;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+    .modal-actions {
+      display: grid;
+      gap: 10px;
+    }
+    .btn-modal-1669 {
+      background: #dc2626;
+      color: #fff;
+      font-size: 1.08rem;
+      padding: 14px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
+    }
+    .btn-modal-1669:hover {
+      background: #b91c1c;
+    }
+    .btn-no-symptom {
+      background: #0f766e;
+      color: #fff;
+      font-size: 1.02rem;
+      padding: 13px;
+      border-radius: 12px;
+    }
+    .btn-no-symptom:hover {
+      background: #115e59;
+    }
+    .btn-guide-close {
+      background: #0f766e;
+      color: #fff;
+      font-size: 1rem;
+      padding: 12px;
+      border-radius: 12px;
+    }
+    .btn-guide-close:hover {
+      background: #115e59;
+    }
+
+    @media (max-width: 400px) {
+      .summary {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .btn-row {
+        grid-template-columns: 1fr;
+      }
+      .btn-clear {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <div class="top">
+      <h1>BP Care</h1>
+      <p>บันทึกและติดตามค่าความดันโลหิตประจำวัน</p>
+    </div>
+
+    <div class="box summary">
+      <div class="stat"><b id="sAvg">-</b><span>เฉลี่ยตัวบน</span></div>
+      <div class="stat"><b id="dAvg">-</b><span>เฉลี่ยตัวล่าง</span></div>
+      <div class="stat"><b id="pAvg">-</b><span>เฉลี่ยชีพจร</span></div>
+      <div class="stat"><b id="cNum">0</b><span>จำนวนครั้ง</span></div>
+    </div>
+
+    <div class="box">
+      <div class="grid2">
+        <div>
+          <label for="inSys">ตัวบน (Systolic)</label>
+          <input type="number" id="inSys" min="50" max="300" inputmode="numeric" placeholder="เช่น 118" />
+        </div>
+        <div>
+          <label for="inDia">ตัวล่าง (Diastolic)</label>
+          <input type="number" id="inDia" min="30" max="200" inputmode="numeric" placeholder="เช่น 76" />
+        </div>
+      </div>
+
+      <div class="grid2">
+        <div>
+          <label for="inPul">ชีพจร (ครั้ง/นาที)</label>
+          <input type="number" id="inPul" min="25" max="250" inputmode="numeric" placeholder="เช่น 72" />
+        </div>
+        <div>
+          <label for="inTime">ช่วงเวลา</label>
+          <select id="inTime">
+            <option value="ช่วงเช้า">ช่วงเช้า</option>
+            <option value="ช่วงเย็น">ช่วงเย็น</option>
+            <option value="อื่นๆ">อื่นๆ</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-full">
+        <label for="inMode">สถานที่ / วิธีวัด</label>
+        <select id="inMode">
+          <option value="วัดที่บ้าน">วัดที่บ้าน (HBPM)</option>
+          <option value="วัดที่คลินิก">วัดที่คลินิก/รพ.</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="inNote">หมายเหตุ / อาการ</label>
+        <input type="text" id="inNote" maxlength="160" placeholder="เช่น นั่งพัก 5 นาทีก่อนวัด" />
+      </div>
+
+      <button type="button" class="btn-save" id="btnSave">บันทึกค่าความดัน</button>
+
+      <div class="btn-row">
+        <button type="button" class="btn-copy" id="btnCopy">คัดลอกสรุปไปวางในแชท</button>
+        <button type="button" class="btn-clear" id="btnClear">ล้างทั้งหมด</button>
+      </div>
+
+      <div class="confirm-bar" id="confirmBar">
+        <span>ยืนยันล้างประวัติการวัดทั้งหมดหรือไม่?</span>
+        <div class="confirm-actions">
+          <button type="button" class="btn-confirm-yes" id="btnConfirmYes">ยืนยันล้าง</button>
+          <button type="button" class="btn-confirm-no" id="btnConfirmNo">ยกเลิก</button>
+        </div>
+      </div>
+
+      <div class="msg" id="msg">พร้อมบันทึกค่าความดันโลหิต</div>
+
+      <div class="copy-fallback" id="copyFallback">
+        <textarea id="copyText" readonly></textarea>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="list-head">
+        <b>ประวัติการวัด</b>
+        <select class="filter-sel" id="filterSel" aria-label="กรองประวัติ">
+          <option value="all">ทั้งหมด</option>
+          <option value="ok">ปกติ</option>
+          <option value="warn">เริ่มสูง / ระดับ 1</option>
+          <option value="high">ระดับ 2</option>
+          <option value="crit">ระดับ 3 / วิกฤต</option>
+        </select>
+      </div>
+      <div id="list"></div>
+    </div>
+
+    <div class="box">
+      <details class="ref-details">
+        <summary>เกณฑ์ประเมินและคำแนะนำเบื้องต้น</summary>
+        <div class="ref-body">
+          <h4>การประเมินระดับความดันโลหิต</h4>
+          <ul>
+            <li><b>ปกติ:</b> ตัวบน &lt; 120 และ ตัวล่าง &lt; 80 mmHg</li>
+            <li><b>เริ่มสูง / ระดับ 1:</b> ตัวบน 120–159 หรือ ตัวล่าง 80–99 mmHg</li>
+            <li><b>ระดับ 2:</b> ตัวบน 160–179 หรือ ตัวล่าง 100–109 mmHg</li>
+            <li><b>ระดับ 3 / วิกฤต:</b> ตัวบน ≥ 180 หรือ ตัวล่าง ≥ 110 mmHg</li>
+          </ul>
+          <h4>เมื่อพบระดับ 2–3</h4>
+          <ul>
+            <li>นั่งพัก 5–10 นาทีในท่านั่งสบาย แล้ววัดซ้ำอีกครั้ง</li>
+            <li>หากมีอาการผิดปกติ เช่น ปวดศีรษะรุนแรง ตามัว พูดไม่ชัด แขนขาอ่อนแรง เจ็บหน้าอก หรือหายใจลำบาก ถือเป็นภาวะฉุกเฉินต้องโทร 1669 หรือรีบไปโรงพยาบาลทันที</li>
+            <li>หากไม่มีอาการดังกล่าว ควรไปพบแพทย์เพื่อยืนยันการวินิจฉัยภายในวันนั้น หรือไม่เกิน 7 วัน</li>
+          </ul>
+        </div>
+      </details>
+    </div>
+  </div>
+
+  <!-- ป๊อปอัพที่ 1: ตรวจสอบอาการ (ขึ้นเฉพาะเมื่อวัดได้ระดับ 2–3) -->
+  <div class="modal-backdrop" id="symptomModal" role="dialog" aria-modal="true" aria-labelledby="symptomTitle" hidden>
+    <div class="modal-card">
+      <h2 class="modal-title" id="symptomTitle">หากมีอาการ</h2>
+      <p class="modal-subtitle" id="symptomSubtitle">ตรวจพบค่าความดันโลหิตสูง กรุณาตรวจสอบว่ามีอาการเหล่านี้หรือไม่</p>
+      <div class="symptom-list">
+        <div class="symptom-item">เจ็บแน่นหน้าอกหรือหายใจลำบาก</div>
+        <div class="symptom-item">ปวดศีรษะรุนแรงหรือตามัว มองไม่เห็น</div>
+        <div class="symptom-item">แขนหรือขาอ่อนแรง</div>
+        <div class="symptom-item">เวียนศีรษะจนล้ม</div>
+      </div>
+      <div class="modal-actions">
+        <a href="tel:1669" class="btn-link btn-modal-1669">📞 โทร 1669 (ฉุกเฉิน)</a>
+        <button type="button" class="btn-no-symptom" id="btnNoSymptom">ไม่มีอาการ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ป๊อปอัพที่ 2: แนวทางการปฏิบัติตัว (ขึ้นเมื่อกด "ไม่มีอาการ") -->
+  <div class="modal-backdrop" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideTitle" hidden>
+    <div class="modal-card guide-card">
+      <h2 class="modal-title" id="guideTitle">แนวทางการปฏิบัติตัว</h2>
+      <div class="guide-text">
+        นั่งพัก 5–10 นาทีและทำการวัดความดันโลหิตซ้ำอีกครั้ง หากความดันโลหิตยังอยู่ในระดับใดระดับหนึ่งไม่ลดลง และมีอาการปวดศีรษะรุนแรง ตามัว พูดไม่ชัด แขนขาอ่อนแรง เจ็บหน้าอก หรือหายใจลำบากร่วมด้วย ถือเป็นภาวะฉุกเฉิน ต้องไปโรงพยาบาลทันที หากไม่มีอาการอาจพบแพทย์ยืนยันการวินิจฉัยภายในวันนั้น หรือไม่เกิน 7 วัน
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn-guide-close" id="btnCloseGuide">รับทราบ / ปิด</button>
+        <a href="tel:1669" class="btn-link btn-modal-1669">📞 โทร 1669 (ฉุกเฉิน)</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "bp_care_records_v2";
+      const $ = (id) => document.getElementById(id);
+
+      let memoryFallback = [];
+
+      function loadRecords() {
+        try {
+          const raw = window.localStorage.getItem(STORAGE_KEY);
+          if (!raw) return [];
+          const parsed = JSON.parse(raw);
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (err) {
+          return memoryFallback.slice();
+        }
+      }
+
+      function saveRecords(records) {
+        memoryFallback = records.slice();
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(records));
+        } catch (err) {
+          // ใช้งานต่อได้ผ่าน memoryFallback หากเบราว์เซอร์บล็อก localStorage
+        }
+      }
+
+      let records = loadRecords();
+
+      function classifyBP(sys, dia) {
+        if (sys >= 180 || dia >= 110) {
+          return { level: 3, key: "crit", label: "ระดับ 3 / วิกฤต", cls: "pill-crit" };
+        }
+        if (sys >= 160 || dia >= 100) {
+          return { level: 2, key: "high", label: "ระดับ 2", cls: "pill-high" };
+        }
+        if (sys >= 120 || dia >= 80) {
+          return { level: 1, key: "warn", label: "เริ่มสูง / ระดับ 1", cls: "pill-warn" };
+        }
+        return { level: 0, key: "ok", label: "ปกติ", cls: "pill-ok" };
+      }
+
+      function setMsg(text, tone) {
+        const el = $("msg");
+        el.className = "msg" + (tone ? " " + tone : "");
+        el.textContent = text;
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;");
+      }
+
+      function openModal(id) {
+        const el = $(id);
+        el.hidden = false;
+        el.classList.add("open");
+      }
+
+      function closeModal(id) {
+        const el = $(id);
+        el.classList.remove("open");
+        el.hidden = true;
+      }
+
+      function renderSummary() {
+        const n = records.length;
+        $("cNum").textContent = String(n);
+        if (!n) {
+          $("sAvg").textContent = "-";
+          $("dAvg").textContent = "-";
+          $("pAvg").textContent = "-";
+          return;
+        }
+        const sumSys = records.reduce((a, r) => a + r.sys, 0);
+        const sumDia = records.reduce((a, r) => a + r.dia, 0);
+        const pulList = records.filter((r) => typeof r.pul === "number");
+        const avgPul = pulList.length
+          ? Math.round(pulList.reduce((a, r) => a + r.pul, 0) / pulList.length)
+          : "-";
+
+        $("sAvg").textContent = String(Math.round(sumSys / n));
+        $("dAvg").textContent = String(Math.round(sumDia / n));
+        $("pAvg").textContent = String(avgPul);
+      }
+
+      function renderList() {
+        const filter = $("filterSel").value;
+        const listEl = $("list");
+        const rows = records.filter((r) => filter === "all" || r.key === filter);
+
+        if (!rows.length) {
+          listEl.innerHTML = '<div class="empty">ยังไม่มีรายการบันทึกในหมวดนี้</div>';
+          return;
+        }
+
+        listEl.innerHTML = rows.map((r) => {
+          const dt = new Date(r.ts).toLocaleString("th-TH", {
+            dateStyle: "short",
+            timeStyle: "short"
+          });
+          const pulText = r.pul ? " · ชีพจร " + r.pul + " bpm" : "";
+          const noteHtml = r.note ? '<div class="note-text">' + escapeHtml(r.note) + "</div>" : "";
+          const callBtn = (r.key === "high" || r.key === "crit")
+            ? '<a href="tel:1669" class="btn-link row-call-1669">📞 1669</a>'
+            : "";
+
+          return (
+            '<div class="row-item">' +
+              "<div>" +
+                '<div class="bp-val"><b>' + r.sys + "/" + r.dia + "</b> mmHg" + pulText + "</div>" +
+                '<div class="meta">' + dt + " · " + escapeHtml(r.timeSlot) + " · " + escapeHtml(r.mode) + "</div>" +
+                noteHtml +
+                '<button type="button" class="del" data-id="' + escapeHtml(r.id) + '">ลบ</button>' +
+              "</div>" +
+              '<div class="row-right">' +
+                '<span class="pill ' + r.cls + '">' + escapeHtml(r.label) + "</span>" +
+                callBtn +
+              "</div>" +
+            "</div>"
+          );
+        }).join("");
+      }
+
+      function buildSummaryText() {
+        if (!records.length) return "BP Care: ยังไม่มีข้อมูลการบันทึกความดันโลหิต";
+        const latest = records[0];
+        const lines = [
+          "สรุป BP Care (" + $("cNum").textContent + " ครั้ง) — เฉลี่ย " + $("sAvg").textContent + "/" + $("dAvg").textContent + " mmHg, ชีพจรเฉลี่ย " + $("pAvg").textContent + " bpm",
+          "ล่าสุด: " + latest.sys + "/" + latest.dia + " mmHg (" + latest.label + ") · " + latest.timeSlot + " · " + latest.mode
+        ];
+        if (latest.note) lines.push("หมายเหตุ: " + latest.note);
+        return lines.join("\n");
+      }
+
+      $("btnSave").addEventListener("click", () => {
+        const sys = Number($("inSys").value);
+        const dia = Number($("inDia").value);
+        const pulRaw = $("inPul").value.trim();
+        const pul = pulRaw === "" ? null : Number(pulRaw);
+        const timeSlot = $("inTime").value;
+        const mode = $("inMode").value;
+        const note = $("inNote").value.trim();
+
+        if (!Number.isFinite(sys) || sys < 50 || sys > 300 || !Number.isFinite(dia) || dia < 30 || dia > 200) {
+          setMsg("กรุณากรอกค่าความดันให้ถูกต้อง (ตัวบน 50–300, ตัวล่าง 30–200 mmHg)", "crit");
+          return;
+        }
+        if (pul !== null && (!Number.isFinite(pul) || pul < 25 || pul > 250)) {
+          setMsg("กรุณากรอกชีพจรให้ถูกต้อง (25–250 ครั้ง/นาที)", "crit");
+          return;
+        }
+
+        const info = classifyBP(sys, dia);
+        const record = {
+          id: String(Date.now()) + "_" + Math.random().toString(36).slice(2, 6),
+          ts: Date.now(),
+          sys,
+          dia,
+          pul,
+          timeSlot,
+          mode,
+          note,
+          key: info.key,
+          label: info.label,
+          cls: info.cls
+        };
+
+        records.unshift(record);
+        saveRecords(records);
+        renderSummary();
+        renderList();
+        setMsg("บันทึกแล้ว: " + sys + "/" + dia + " mmHg (" + info.label + ")", info.key);
+
+        $("inSys").value = "";
+        $("inDia").value = "";
+        $("inPul").value = "";
+        $("inNote").value = "";
+
+        if (info.level >= 2) {
+          $("symptomSubtitle").textContent =
+            "ค่าความดันของคุณอยู่ที่ " + sys + "/" + dia + " mmHg (" + info.label + ") กรุณาตรวจสอบว่ามีอาการเหล่านี้หรือไม่";
+          openModal("symptomModal");
+        }
+      });
+
+      $("btnNoSymptom").addEventListener("click", () => {
+        closeModal("symptomModal");
+        openModal("guideModal");
+      });
+
+      $("btnCloseGuide").addEventListener("click", () => {
+        closeModal("guideModal");
+      });
+
+      $("filterSel").addEventListener("change", renderList);
+
+      $("list").addEventListener("click", (e) => {
+        const btn = e.target.closest(".del");
+        if (!btn) return;
+        const id = btn.getAttribute("data-id");
+        records = records.filter((r) => r.id !== id);
+        saveRecords(records);
+        renderSummary();
+        renderList();
+        setMsg("ลบรายการเรียบร้อยแล้ว", "");
+      });
+
+      $("btnClear").addEventListener("click", () => {
+        $("confirmBar").classList.add("show");
+      });
+
+      $("btnConfirmNo").addEventListener("click", () => {
+        $("confirmBar").classList.remove("show");
+      });
+
+      $("btnConfirmYes").addEventListener("click", () => {
+        records = [];
+        saveRecords(records);
+        $("confirmBar").classList.remove("show");
+        renderSummary();
+        renderList();
+        setMsg("ล้างประวัติทั้งหมดแล้ว", "");
+      });
+
+      $("btnCopy").addEventListener("click", async () => {
+        const text = buildSummaryText();
+        const fallback = $("copyFallback");
+        const area = $("copyText");
+        try {
+          await navigator.clipboard.writeText(text);
+          fallback.classList.remove("show");
+          setMsg("คัดลอกสรุปไปยังคลิปบอร์ดแล้ว", "ok");
+        } catch (err) {
+          area.value = text;
+          fallback.classList.add("show");
+          area.focus();
+          area.select();
+          setMsg("ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาคัดลอกข้อความในกล่องด้านล่าง", "warn");
+        }
+      });
+
+      // ปิดป๊อปอัพไว้ตั้งแต่เริ่มต้นและเรนเดอร์ข้อมูลเดิม
+      closeModal("symptomModal");
+      closeModal("guideModal");
+      renderSummary();
+      renderList();
+    })();
+  </script>
+</body>
+</html>
